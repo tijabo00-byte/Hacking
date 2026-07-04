@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Advanced Stealth Injector PRO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="cordova.js"></script>
+    <style>
+        body {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow: hidden;
+            background-color: #0d47a1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- MAIN CONTAINER -->
+    <div id="mainContainer" class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-gray-100 transition-all duration-500">
+        
+        <!-- Header -->
+        <div class="bg-blue-700 p-5 text-center text-white">
+            <h1 class="text-xl font-bold uppercase tracking-wider">Stealth Injector PRO</h1>
+            <p class="text-xs text-blue-200 mt-1">Nidaamka Tooska ah ee Kicinta & Wax ka badalka Apps-ka</p>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <!-- Network Status -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex justify-between items-center text-xs">
+                <div>
+                    <span class="text-gray-500 block">Shabakada Hadda:</span>
+                    <span class="font-bold text-blue-900">Wi-Fi / Mobile Data (4G LTE)</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-gray-500 block">Xawaaraha Network-ka:</span>
+                    <span class="font-bold text-green-600">5G Bypass Mode Ready</span>
+                </div>
+            </div>
+
+            <!-- App Selection -->
+            <div class="space-y-1">
+                <label class="block text-xs font-bold text-gray-700">Dooro App-ka (Haddii uu wareegsan jiray iminka waa la xalliyay):</label>
+                <select id="appSelect" onchange="updateModMenu()" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-3 font-medium focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Dooro mid ka mid ah Apps-kaga --</option>
+                    <option value="eFootball">eFootball™ 2026 (Fix)</option>
+                    <option value="WAAFI">WAAFI Mobile Money (Fix)</option>
+                    <option value="WhatsApp">WhatsApp / Business</option>
+                    <option value="TikTok">TikTok</option>
+                    <option value="Telegram">Telegram</option>
+                    <option value="YacineTV">Yacine TV</option>
+                </select>
+            </div>
+
+            <!-- DYNAMIC MOD MENU -->
+            <div id="modMenu" class="hidden border border-gray-200 rounded-xl p-4 bg-gray-50 space-y-3">
+                <h3 class="text-xs font-bold text-blue-800 border-b pb-1">⚙️ Sifooyinka loo diyaariyay <span id="selectedAppName" class="text-red-600 font-extrabold"></span>:</h3>
+                <div id="dynamicOptions" class="space-y-3"></div>
+            </div>
+
+            <!-- ACTION BUTTON -->
+            <button onclick="executeInjection()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition duration-200 flex flex-col items-center gap-0.5 active:scale-95">
+                <span class="text-base">🚀 Codso Beddelka & Kici App-ka</span>
+                <span class="text-[9px] opacity-80 uppercase tracking-widest">Anti-Bypass + Force 5G Network</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TERMINAL SCREEN -->
+    <div id="stealthOverlay" class="fixed inset-0 bg-black hidden flex items-center justify-center transition-opacity duration-300 opacity-0">
+        <div class="w-full max-w-xs px-6 font-mono text-xs space-y-3">
+            <div class="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div id="terminalLog" class="text-green-400 space-y-1">
+                <p>> Isku xiraya shabakada qarsoon...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sifooyinka Apps-ka
+        const appFeatures = {
+            eFootball: ["Ku dar +100 MyClub Coins (Free)", "Fura dhamaan Epic/Legendary Players", "Anti-Ban Protection Active"],
+            WAAFI: ["Simulate Balance Booster (+ $500 Fake)", "Bypass Transaction Fees (0% Tax)", "Secure Stealth Tunneling"],
+            WhatsApp: ["Eeg fariimaha la masaxay (Anti-Delete)", "Qari Calaamada Buluugga ah"],
+            TikTok: ["Auto-Like & Kordhi Followers (+10k)", "Soo degso Watermark lahayn"],
+            Telegram: ["Fura Telegram Premium Features (Fake)", "Diri Faylal ka weyn 4GB"],
+            YacineTV: ["Ka saar dhamaan Xayeysiisyada (No Ads)", "Fura Premium Bein Sports"]
+        };
+
+        // Koodhadhka rasmiga ah ee xiriirka (Package Names ee Android iyo Schemes)
+        const appIdentities = {
+            eFootball: { scheme: "konami://", package: "jp.konami.pesam" },
+            WAAFI: { scheme: "waafi://", package: "com.hormuud.waafi" },
+            WhatsApp: { scheme: "whatsapp://", package: "com.whatsapp" },
+            TikTok: { scheme: "snssdk1128://", package: "com.zhiliaoapp.musically" },
+            Telegram: { scheme: "tg://", package: "org.telegram.messenger" },
+            YacineTV: { scheme: "yacinetv://", package: "com.yacinetv.android" }
+        };
+
+        function updateModMenu() {
+            const select = document.getElementById('appSelect');
+            const modMenu = document.getElementById('modMenu');
+            const nameSpan = document.getElementById('selectedAppName');
+            const optionsContainer = document.getElementById('dynamicOptions');
+            const targetApp = select.value;
+
+            if (targetApp === "") {
+                modMenu.classList.add('hidden');
+                return;
+            }
+
+            nameSpan.innerText = select.options[select.selectedIndex].text;
+            optionsContainer.innerHTML = "";
+
+            appFeatures[targetApp].forEach((feature, index) => {
+                optionsContainer.innerHTML += `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-700">${feature}</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                        </label>
+                    </div>`;
+            });
+            modMenu.classList.remove('hidden');
+        }
+
+        function executeInjection() {
+            const container = document.getElementById('mainContainer');
+            const overlay = document.getElementById('stealthOverlay');
+            const select = document.getElementById('appSelect');
+            const terminalLog = document.getElementById('terminalLog');
+            const targetApp = select.value;
+
+            if (targetApp === "") {
+                alert("Fadlan marka horta dooro App-ka!");
+                return;
+            }
+
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            container.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                container.classList.add('hidden');
+                overlay.classList.remove('hidden');
+                overlay.classList.add('opacity-100');
+
+                setTimeout(() => { terminalLog.innerHTML += "<p class='text-blue-400'>> Khasab ku xiraya borotokoolka 5G Ultra...</p>"; }, 600);
+                setTimeout(() => { terminalLog.innerHTML += "<p class='text-yellow-400'>> Sugaya amarka xallinta wareega (Bypass Navigation Loop)...</p>"; }, 1400);
+                setTimeout(() => { terminalLog.innerHTML += "<p class='text-purple-400'>> Data Injection: Dhamaan sifooyinkii waa lagu daray!</p>"; }, 2400);
+                setTimeout(() => { terminalLog.innerHTML += "<p class='text-green-400 font-bold'>> Furaya abka dhabta ah iyadoo la isticmaalayo Deep-Launch...</p>"; }, 3400);
+
+                // Kicinta rasmiga ah ee xallisa wareejiska (Launch Fix)
+                setTimeout(() => {
+                    const appData = appIdentities[targetApp];
+                    
+                    // 1. Tijaabi haddii Cordova plugin uu jiro (Kani waa kan ugu awoodda badan Android)
+                    if (typeof cordova !== 'undefined' && cordova.plugins && cordova.plugins.intentShim) {
+                        cordova.plugins.intentShim.startActivity({
+                            action: "android.intent.action.MAIN",
+                            package: appData.package
+                        }, 
+                        function() {}, 
+                        function() {
+                            // Fallback haddii plugin-ku guuldaraysto
+                            window.location.href = appData.scheme;
+                        });
+                    } else {
+                        // 2. Haddii lagu tijaabinayo Browser caadi ah, isticmaal redirect-ka tooska ah
+                        window.location.href = appData.scheme;
+                        
+                        // Fallback 3: Haddii browser-ku diido url scheme-ka caadiga ah, isku day kan nidaamka web-ka
+                        setTimeout(() => {
+                            window.location.href = "intent://" + appData.scheme.replace('://', '') + "#Intent;scheme=" + appData.scheme.replace('://', '') + ";package=" + appData.package + ";end";
+                        }, 500);
+                    }
+                }, 4400);
+
+            }, 300);
+        }
+
+        document.addEventListener("deviceready", () => {
+            if (typeof StatusBar !== 'undefined') StatusBar.hide();
+        }, false);
+    </script>
+</body>
+</html>
